@@ -16,9 +16,6 @@ import java.util.*;
 
 public class Worker implements Runnable {
 
-    private static final String INTERMEDIATE_FILE_PREFIX = "mr-";
-    private static final String OUTPUT_FILE_PREFIX = "out-";
-
     private final int workerId;
     private final Coordinator coordinator;
     private final Mapper mapper;
@@ -98,7 +95,7 @@ public class Worker implements Runnable {
         List<String> producedFiles = new ArrayList<>();
 
         for (int reduceId = 0; reduceId < task.getReduceCount(); reduceId++) {
-            String fileName = buildIntermediateFileName(task.getTaskId(), reduceId);
+            String fileName = "mr-" + task.getTaskId() + "-" + reduceId;
             Path filePath = workingDir.resolve(fileName);
             Path tempFilePath = workingDir.resolve(fileName + ".tmp");
 
@@ -146,7 +143,7 @@ public class Worker implements Runnable {
                 .sorted()
                 .toList();
 
-        String outputFileName = buildOutputFileName(reduceId);
+        String outputFileName = "out-" + reduceId;
         Path outputPath = workingDir.resolve(outputFileName);
         Path tempOutputPath = workingDir.resolve(outputFileName + ".tmp");
 
@@ -159,14 +156,6 @@ public class Worker implements Runnable {
         }
 
         moveAtomically(tempOutputPath, outputPath);
-    }
-
-    private String buildIntermediateFileName(int mapTaskId, int reduceId) {
-        return INTERMEDIATE_FILE_PREFIX + mapTaskId + "-" + reduceId;
-    }
-
-    private String buildOutputFileName(int reduceId) {
-        return OUTPUT_FILE_PREFIX + reduceId;
     }
 
     private void moveAtomically(Path source, Path target) throws IOException {
